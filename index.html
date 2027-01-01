@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Neon Remote Control</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0d0726 0%, #160c3d 100%);
+            color: #fff; min-height: 100vh; padding: 16px; display: flex; flex-direction: column; align-items: center;
+        }
+        .container { width: 100%; max-width: 440px; }
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 18px; border-radius: 16px; margin-bottom: 16px;
+            background: linear-gradient(90deg, #4f16e8, #d91bb5);
+            box-shadow: 0 8px 25px rgba(217, 27, 181, 0.35);
+        }
+        .header h2 { font-size: 17px; font-weight: 800; letter-spacing: 1px; }
+        .badge { background: rgba(0,0,0,0.35); padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; color: #4ade80; }
+        
+        .tabs { display: flex; gap: 8px; margin-bottom: 16px; background: #0a051d; padding: 6px; border-radius: 14px; }
+        .tab {
+            flex: 1; padding: 10px; text-align: center; border-radius: 10px; font-size: 13px;
+            font-weight: 700; color: #94a3b8; cursor: pointer; transition: 0.2s;
+        }
+        .tab.active { background: linear-gradient(90deg, #5e17eb, #ff2a85); color: #fff; }
+        
+        .panel { display: none; }
+        .panel.active { display: block; }
+
+        .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: #a78bfa; margin: 14px 0 8px 4px; font-weight: 700; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        
+        .btn {
+            background: #140c36; border: 1px solid #2e1f6b; border-radius: 14px;
+            padding: 14px 10px; color: #f8fafc; font-size: 13px; font-weight: 600;
+            display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer;
+        }
+        .btn:active { transform: scale(0.95); background: #281866; border-color: #ff2a85; }
+        .btn-icon { font-size: 20px; }
+        .btn-neon {
+            grid-column: span 2; background: linear-gradient(90deg, #ff512f, #dd2476);
+            border: none; flex-direction: row; justify-content: center; font-size: 15px; padding: 16px;
+        }
+        .btn-purple { background: linear-gradient(90deg, #6a11cb, #2575fc); border: none; }
+        .btn-danger { background: rgba(220, 38, 38, 0.2); border-color: #ef4444; color: #fca5a5; }
+
+        #touchpad {
+            width: 100%; height: 220px; background: #0a051d; border: 2px dashed #4f16e8;
+            border-radius: 18px; display: flex; align-items: center; justify-content: center;
+            color: #64748b; font-size: 13px; touch-action: none; margin-bottom: 10px; user-select: none;
+        }
+        .mouse-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+        
+        .box { background: #140c36; border: 1px solid #2e1f6b; border-radius: 16px; padding: 12px; margin-top: 12px; }
+        .row-form { display: flex; gap: 8px; }
+        input[type="text"] {
+            flex: 1; background: #090418; border: 1px solid #3b2785; border-radius: 10px;
+            padding: 11px 12px; color: #fff; font-size: 13px; outline: none;
+        }
+        .send-btn {
+            background: linear-gradient(90deg, #ff2a85, #5e17eb); border: none;
+            border-radius: 10px; padding: 0 16px; color: #fff; font-weight: 700; font-size: 13px;
+        }
+        .status {
+            margin-top: 14px; text-align: center; padding: 10px; border-radius: 12px;
+            background: #0a051d; border: 1px solid #2e1f6b; font-size: 12px; color: #f472b6; font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>NEON DASHBOARD</h2>
+            <div class="badge">● ONLINE</div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('game', this)">🎮 Игры</div>
+            <div class="tab" onclick="switchTab('mouse', this)">🖱 Мышь / Клава</div>
+            <div class="tab" onclick="switchTab('sys', this)">⚙️ Система</div>
+        </div>
+
+        <div id="tab-game" class="panel active">
+            <div class="grid">
+                <button class="btn btn-neon" onclick="sendAction('open_roblox')"><span class="btn-icon">🚀</span><span>ЗАПУСТИТЬ ROBLOX</span></button>
+                <button class="btn" onclick="sendAction('jump')"><span class="btn-icon">🦘</span><span>Прыжок (Space)</span></button>
+                <button class="btn" onclick="sendAction('esc')"><span class="btn-icon">⏸</span><span>Меню (ESC)</span></button>
+                <button class="btn" onclick="sendAction('fullscreen')"><span class="btn-icon">🖥</span><span>Полный экран (F11)</span></button>
+                <button class="btn btn-danger" onclick="sendAction('close_roblox')"><span class="btn-icon">💀</span><span>Убить Roblox</span></button>
+            </div>
+
+            <div class="section-title">Движение персонажа</div>
+            <div class="grid-3">
+                <div></div>
+                <button class="btn btn-purple" onclick="sendKey('w')">W (Вперёд)</button>
+                <div></div>
+                <button class="btn btn-purple" onclick="sendKey('a')">A (Влево)</button>
+                <button class="btn btn-purple" onclick="sendKey('s')">S (Назад)</button>
+                <button class="btn btn-purple" onclick="sendKey('d')">D (Вправо)</button>
+            </div>
+
+            <div class="box">
+                <form class="row-form" onsubmit="sendText(event)">
+                    <input type="text" id="chatInput" placeholder="Написать в чат игры..." required>
+                    <button type="submit" class="send-btn">ЧАТ</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="tab-mouse" class="panel">
+            <div id="touchpad">Води пальцем здесь, чтобы двигать курсор</div>
+            <div class="mouse-btns">
+                <button class="btn btn-purple" onclick="sendAction('lclick')">Левый клик (ЛКМ)</button>
+                <button class="btn" onclick="sendAction('rclick')">Правый клик (ПКМ)</button>
+            </div>
+            <div class="grid-3">
+                <button class="btn" onclick="sendAction('scroll_up')">⬆️ Скролл</button>
+                <button class="btn" onclick="sendKey('enter')">↵ Enter</button>
+                <button class="btn" onclick="sendAction('scroll_down')">⬇️ Скролл</button>
+            </div>
+        </div>
+
+        <div id="tab-sys" class="panel">
+            <div class="grid">
+                <button class="btn" onclick="sendAction('play_pause')"><span class="btn-icon">⏯</span><span>Пауза / Плей</span></button>
+                <button class="btn" onclick="sendAction('mute')"><span class="btn-icon">🔇</span><span>Без звука</span></button>
+                <button class="btn" onclick="sendAction('vol_up')"><span class="btn-icon">🔊</span><span>Громче +10%</span></button>
+                <button class="btn" onclick="sendAction('vol_down')"><span class="btn-icon">🔉</span><span>Тише -10%</span></button>
+                <button class="btn" onclick="sendAction('win_d')"><span class="btn-icon">🪟</span><span>Свернуть всё</span></button>
+                <button class="btn" onclick="sendAction('alt_f4')"><span class="btn-icon">❎</span><span>Закрыть окно</span></button>
+                <button class="btn" onclick="sendAction('screenshot')"><span class="btn-icon">📸</span><span>Скриншот</span></button>
+                <button class="btn" onclick="sendAction('lock')"><span class="btn-icon">🔒</span><span>Блок ПК</span></button>
+                <button class="btn btn-danger" style="grid-column: span 2;" onclick="sendAction('shutdown')">⏻ ВЫКЛЮЧИТЬ КОМПЬЮТЕР</button>
+            </div>
+
+            <div class="box">
+                <form class="row-form" onsubmit="sendCustom(event)">
+                    <input type="text" id="customCmd" placeholder="CMD команда или https://..." required>
+                    <button type="submit" class="send-btn">ПУСК</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="status" id="status">Готов к приёму команд</div>
+    </div>
+
+    <script>
+        function switchTab(name, el) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('tab-' + name).classList.add('active');
+        }
+        function setStatus(msg) { document.getElementById('status').innerText = msg; }
+        function sendAction(action) {
+            fetch('/action', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action}) })
+            .then(r => r.text()).then(setStatus);
+        }
+        function sendKey(key) {
+            fetch('/key', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({key}) })
+            .then(r => r.text()).then(setStatus);
+        }
+        function sendText(e) {
+            e.preventDefault();
+            const inp = document.getElementById('chatInput');
+            fetch('/type', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text: inp.value}) })
+            .then(r => r.text()).then(t => { setStatus(t); inp.value = ''; });
+        }
+        function sendCustom(e) {
+            e.preventDefault();
+            const inp = document.getElementById('customCmd');
+            fetch('/custom', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({cmd: inp.value}) })
+            .then(r => r.text()).then(t => { setStatus(t); inp.value = ''; });
+        }
+
+        const pad = document.getElementById('touchpad');
+        let lastX = 0, lastY = 0, lastSend = 0;
+        pad.addEventListener('touchstart', e => {
+            lastX = e.touches[0].clientX;
+            lastY = e.touches[0].clientY;
+        });
+        pad.addEventListener('touchmove', e => {
+            e.preventDefault();
+            const now = Date.now();
+            if (now - lastSend < 40) return;
+            lastSend = now;
+            const dx = Math.round((e.touches[0].clientX - lastX) * 2.2);
+            const dy = Math.round((e.touches[0].clientY - lastY) * 2.2);
+            lastX = e.touches[0].clientX;
+            lastY = e.touches[0].clientY;
+            fetch('/mouse', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({dx, dy}) });
+        });
+    </script>
+</body>
+</html>
